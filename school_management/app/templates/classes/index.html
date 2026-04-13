@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}כיתות{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#127979; ניהול כיתות</h1>
+    <div class="top-bar-actions">
+        {% if current_user.has_min_level(3) %}
+        <a href="{{ url_for('classes.create') }}" class="btn btn-primary">&#10133; כיתה חדשה</a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="GET" class="filter-bar">
+    <div class="form-group">
+        <label>שכבה</label>
+        <select name="grade_level_id" class="form-control">
+            <option value="">כל השכבות</option>
+            {% for gl in grade_levels %}
+            <option value="{{ gl.id }}" {% if grade_filter == gl.id|string %}selected{% endif %}>{{ gl.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">&#128269; סינון</button>
+</form>
+
+<div class="card">
+    {% if classes %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>כיתה</th>
+                    <th>שכבה</th>
+                    <th>מחנכ/ת</th>
+                    <th>חדר</th>
+                    <th>תלמידים</th>
+                    <th>פעולות</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for cls in classes %}
+                <tr>
+                    <td><a href="{{ url_for('classes.show', id=cls.id) }}"><strong>{{ cls.name }}</strong></a></td>
+                    <td>{{ cls.grade_level.name if cls.grade_level else '-' }}</td>
+                    <td>{{ cls.homeroom_teacher.full_name if cls.homeroom_teacher else '-' }}</td>
+                    <td>{{ cls.room_number or '-' }}</td>
+                    <td>{{ cls.student_count }} / {{ cls.max_students }}</td>
+                    <td>
+                        <a href="{{ url_for('classes.show', id=cls.id) }}" class="btn btn-sm btn-secondary">&#128065; צפייה</a>
+                        <a href="{{ url_for('attendance.daily', class_id=cls.id) }}" class="btn btn-sm btn-success">&#128203; נוכחות</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">&#127979;</div>
+        <h3>אין כיתות</h3>
+        <p>עדיין לא נוספו כיתות למערכת</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

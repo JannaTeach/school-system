@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}500 - שגיאת שרת{% endblock %}
+{% block content %}
+<div class="error-page">
+    <div class="error-code">500</div>
+    <h1>שגיאת שרת</h1>
+    <p>אירעה שגיאה פנימית. נסה שוב מאוחר יותר.</p>
+    <a href="{{ url_for('dashboard.index') }}" class="btn btn-primary">חזרה ללוח מחוונים</a>
+</div>
+{% endblock %}
+{% block public_content %}
+<div class="error-page-center">
+    <div class="error-code">500</div>
+    <h1>שגיאת שרת</h1>
+    <p>אירעה שגיאה פנימית. נסה שוב מאוחר יותר.</p>
+</div>
+{% endblock %}

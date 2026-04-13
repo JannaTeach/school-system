@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}הזנת ציונים - {{ exam.name }}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#9999; הזנת ציונים: {{ exam.name }}</h1>
+    <a href="{{ url_for('grades.index') }}" class="btn btn-secondary">&#8592; חזרה</a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>{{ exam.class_.name if exam.class_ else '' }} | {{ exam.subject.name if exam.subject else '' }} | {{ exam.exam_date.strftime('%d/%m/%Y') if exam.exam_date else '' }}</h3>
+        <span class="badge badge-primary">ציון מקסימלי: {{ exam.max_score }}</span>
+    </div>
+
+    {% if students %}
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>שם התלמיד/ה</th>
+                        <th>ציון</th>
+                        <th>פטור</th>
+                        <th>הערות</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    {% set existing = existing_grades.get(student.id) %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><strong>{{ student.full_name }}</strong></td>
+                        <td style="width: 120px;">
+                            <input type="number" name="score_{{ student.id }}"
+                                   class="form-control" style="width: 100px;"
+                                   min="0" max="{{ exam.max_score }}" step="0.5"
+                                   value="{{ existing.score if existing and existing.score is not none else '' }}">
+                        </td>
+                        <td>
+                            <input type="checkbox" name="exempt_{{ student.id }}"
+                                   {% if existing and existing.is_exempt %}checked{% endif %}>
+                        </td>
+                        <td>
+                            <input type="text" name="notes_{{ student.id }}"
+                                   class="form-control" style="width: 200px;"
+                                   value="{{ existing.notes if existing and existing.notes else '' }}"
+                                   placeholder="הערה...">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem;">
+            <button type="submit" class="btn btn-primary btn-lg">&#128190; שמירת ציונים</button>
+            <a href="{{ url_for('grades.index') }}" class="btn btn-secondary btn-lg">ביטול</a>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <p>אין תלמידים בכיתה זו</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

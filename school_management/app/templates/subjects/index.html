@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}מקצועות{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128218; מקצועות</h1>
+    <div class="top-bar-actions">
+        {% if current_user.has_min_level(3) %}
+        <a href="{{ url_for('subjects.create') }}" class="btn btn-primary">&#10133; מקצוע חדש</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    {% if subjects %}
+    <table>
+        <thead>
+            <tr><th>שם</th><th>קוד</th><th>שעות שבועיות</th><th>בגרות</th><th>יחידות</th></tr>
+        </thead>
+        <tbody>
+            {% for subject in subjects %}
+            <tr>
+                <td><strong>{{ subject.name }}</strong></td>
+                <td>{{ subject.code or '-' }}</td>
+                <td>{{ subject.weekly_hours or '-' }}</td>
+                <td>{% if subject.is_bagrut %}<span class="badge badge-primary">כן</span>{% else %}לא{% endif %}</td>
+                <td>{{ subject.bagrut_units or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">&#128218;</div>
+        <h3>אין מקצועות</h3>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

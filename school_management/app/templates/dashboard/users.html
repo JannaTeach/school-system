@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}ניהול משתמשים{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128101; ניהול משתמשים</h1>
+    <a href="{{ url_for('admin.create_user') }}" class="btn btn-primary">&#10133; משתמש חדש</a>
+</div>
+
+<div class="card">
+    {% if users %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr><th>שם</th><th>אימייל</th><th>תפקיד</th><th>סטטוס</th><th>כניסה אחרונה</th><th>פעולות</th></tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td><strong>{{ user.full_name }}</strong></td>
+                    <td dir="ltr">{{ user.email }}</td>
+                    <td><span class="badge badge-primary">{{ user.role.display_name }}</span></td>
+                    <td>
+                        {% if user.is_active %}<span class="badge badge-success">פעיל</span>
+                        {% else %}<span class="badge badge-danger">לא פעיל</span>{% endif %}
+                    </td>
+                    <td>{{ user.last_login.strftime('%d/%m/%Y %H:%M') if user.last_login else 'מעולם לא' }}</td>
+                    <td>
+                        <a href="{{ url_for('admin.edit_user', id=user.id) }}" class="btn btn-sm btn-primary">&#9999; עריכה</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><p>אין משתמשים</p></div>
+    {% endif %}
+</div>
+{% endblock %}

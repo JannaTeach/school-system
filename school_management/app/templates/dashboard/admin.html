@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}ניהול מערכת{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#9881; ניהול מערכת</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+    <a href="{{ url_for('admin.users') }}" class="card" style="text-decoration: none; color: inherit;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128101;</div>
+        <h3>ניהול משתמשים</h3>
+        <p style="color: var(--gray-500);">הוספה, עריכה והסרה של משתמשים</p>
+    </a>
+
+    <a href="{{ url_for('admin.school_years') }}" class="card" style="text-decoration: none; color: inherit;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128197;</div>
+        <h3>שנות לימודים</h3>
+        <p style="color: var(--gray-500);">ניהול שנות לימודים ומחציות</p>
+    </a>
+
+    {% if current_user.has_role('system_admin') %}
+    <a href="{{ url_for('admin.audit_log') }}" class="card" style="text-decoration: none; color: inherit;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128220;</div>
+        <h3>יומן פעולות</h3>
+        <p style="color: var(--gray-500);">מעקב אחר כל הפעולות במערכת</p>
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

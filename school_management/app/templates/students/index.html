@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}תלמידים{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128100; ניהול תלמידים</h1>
+    <div class="top-bar-actions">
+        {% if current_user.has_min_level(3) %}
+        <a href="{{ url_for('students.create') }}" class="btn btn-primary">&#10133; תלמיד/ה חדש/ה</a>
+        {% endif %}
+    </div>
+</div>
+
+<!-- סינון וחיפוש -->
+<form method="GET" class="filter-bar">
+    <div class="form-group">
+        <label>חיפוש</label>
+        <input type="text" name="search" class="form-control" placeholder="שם או מספר תלמיד..."
+               value="{{ search }}">
+    </div>
+    <div class="form-group">
+        <label>כיתה</label>
+        <select name="class_id" class="form-control">
+            <option value="">כל הכיתות</option>
+            {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if class_filter == cls.id|string %}selected{% endif %}>
+                {{ cls.name }}
+            </option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">&#128269; סינון</button>
+    {% if search or class_filter %}
+    <a href="{{ url_for('students.index') }}" class="btn btn-secondary">&#10060; נקה</a>
+    {% endif %}
+</form>
+
+<!-- טבלת תלמידים -->
+<div class="card">
+    <div class="table-container">
+        {% if students.items %}
+        <table>
+            <thead>
+                <tr>
+                    <th>מס' תלמיד</th>
+                    <th>שם</th>
+                    <th>כיתה</th>
+                    <th>סטטוס</th>
+                    <th>פעולות</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for student in students.items %}
+                <tr>
+                    <td>{{ student.student_id }}</td>
+                    <td>
+                        <a href="{{ url_for('students.show', id=student.id) }}">
+                            <strong>{{ student.full_name }}</strong>
+                        </a>
+                    </td>
+                    <td>{{ student.current_class.name if student.current_class else '-' }}</td>
+                    <td>
+                        {% if student.status == 'active' %}
+                        <span class="badge badge-success">פעיל</span>
+                        {% elif student.status == 'inactive' %}
+                        <span class="badge badge-danger">לא פעיל</span>
+                        {% else %}
+                        <span class="badge badge-warning">{{ student.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('students.show', id=student.id) }}" class="btn btn-sm btn-secondary">&#128065; צפייה</a>
+                        {% if current_user.has_min_level(3) %}
+                        <a href="{{ url_for('students.edit', id=student.id) }}" class="btn btn-sm btn-primary">&#9999; עריכה</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Pagination -->
+        {% if students.pages > 1 %}
+        <div class="pagination">
+            {% if students.has_prev %}
+            <a href="{{ url_for('students.index', page=students.prev_num, search=search, class_id=class_filter) }}">&#8594; הקודם</a>
+            {% endif %}
+            {% for page_num in students.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                <a href="{{ url_for('students.index', page=page_num, search=search, class_id=class_filter) }}"
+                   class="{% if page_num == students.page %}active{% endif %}">{{ page_num }}</a>
+                {% else %}
+                <span>...</span>
+                {% endif %}
+            {% endfor %}
+            {% if students.has_next %}
+            <a href="{{ url_for('students.index', page=students.next_num, search=search, class_id=class_filter) }}">&#8592; הבא</a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">&#128100;</div>
+            <h3>אין תלמידים</h3>
+            <p>{% if search or class_filter %}לא נמצאו תלמידים לפי הסינון{% else %}עדיין לא נוספו תלמידים למערכת{% endif %}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

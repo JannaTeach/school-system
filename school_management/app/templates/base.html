@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}מערכת ניהול בית ספר{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/base.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    {% if current_user.is_authenticated %}
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>ניהול בית ספר</h2>
+                <div class="user-info">
+                    {{ current_user.full_name }}<br>
+                    <small>{{ current_user.role.display_name }}</small>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('dashboard.index') }}" class="nav-link {% if request.endpoint == 'dashboard.index' %}active{% endif %}">
+                    <span class="icon">&#127968;</span> לוח מחוונים
+                </a>
+
+                <div class="nav-section">ניהול לימודים</div>
+                <a href="{{ url_for('students.index') }}" class="nav-link {% if request.blueprint == 'students' %}active{% endif %}">
+                    <span class="icon">&#128100;</span> תלמידים
+                </a>
+                <a href="{{ url_for('classes.index') }}" class="nav-link {% if request.blueprint == 'classes' %}active{% endif %}">
+                    <span class="icon">&#127979;</span> כיתות
+                </a>
+                <a href="{{ url_for('subjects.index') }}" class="nav-link {% if request.blueprint == 'subjects' %}active{% endif %}">
+                    <span class="icon">&#128218;</span> מקצועות
+                </a>
+                <a href="{{ url_for('grades.index') }}" class="nav-link {% if request.blueprint == 'grades' %}active{% endif %}">
+                    <span class="icon">&#128200;</span> ציונים
+                </a>
+                <a href="{{ url_for('attendance.index') }}" class="nav-link {% if request.blueprint == 'attendance' %}active{% endif %}">
+                    <span class="icon">&#128203;</span> נוכחות
+                </a>
+
+                <div class="nav-section">תקשורת</div>
+                <a href="{{ url_for('messages.inbox') }}" class="nav-link {% if request.blueprint == 'messages' %}active{% endif %}">
+                    <span class="icon">&#9993;</span> הודעות
+                </a>
+
+                {% if current_user.has_min_level(6) %}
+                <div class="nav-section">דוחות</div>
+                <a href="{{ url_for('reports.index') }}" class="nav-link {% if request.blueprint == 'reports' %}active{% endif %}">
+                    <span class="icon">&#128202;</span> דוחות
+                </a>
+                {% endif %}
+
+                {% if current_user.has_min_level(3) %}
+                <div class="nav-section">ניהול מערכת</div>
+                <a href="{{ url_for('admin.users') }}" class="nav-link {% if request.endpoint and 'admin' in request.endpoint %}active{% endif %}">
+                    <span class="icon">&#9881;</span> ניהול משתמשים
+                </a>
+                <a href="{{ url_for('admin.school_years') }}" class="nav-link">
+                    <span class="icon">&#128197;</span> שנות לימודים
+                </a>
+                {% endif %}
+
+                <div class="nav-section"></div>
+                <a href="{{ url_for('auth.change_password') }}" class="nav-link">
+                    <span class="icon">&#128274;</span> שינוי סיסמה
+                </a>
+                <a href="{{ url_for('auth.logout') }}" class="nav-link">
+                    <span class="icon">&#128682;</span> התנתקות
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% else %}
+        {% block public_content %}{% endblock %}
+    {% endif %}
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

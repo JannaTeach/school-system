@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}לוח מחוונים{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#127968; לוח מחוונים</h1>
+    <div class="top-bar-actions">
+        <span class="badge badge-info">{{ unread_notifications }} התראות חדשות</span>
+    </div>
+</div>
+
+{% if current_user.role.name in ('system_admin', 'principal', 'vice_principal') %}
+<!-- דשבורד מנהלים -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">&#128100;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_students }}</div>
+            <div class="stat-label">תלמידים פעילים</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">&#127979;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_classes }}</div>
+            <div class="stat-label">כיתות</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon yellow">&#128105;&#8205;&#127979;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ total_teachers }}</div>
+            <div class="stat-label">מורים</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">&#10060;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ today_absences }}</div>
+            <div class="stat-label">נעדרים היום</div>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+        <div class="card-header">
+            <h3>&#128200; מבחנים אחרונים</h3>
+            <a href="{{ url_for('grades.index') }}" class="btn btn-sm btn-secondary">הכל</a>
+        </div>
+        {% if recent_exams %}
+        <table>
+            <thead>
+                <tr><th>מבחן</th><th>כיתה</th><th>תאריך</th></tr>
+            </thead>
+            <tbody>
+                {% for exam in recent_exams %}
+                <tr>
+                    <td>{{ exam.name }}</td>
+                    <td>{{ exam.class_.name if exam.class_ else '-' }}</td>
+                    <td>{{ exam.exam_date.strftime('%d/%m/%Y') if exam.exam_date else '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><p>אין מבחנים עדיין</p></div>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>&#9889; קישורים מהירים</h3>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+            <a href="{{ url_for('students.create') }}" class="btn btn-primary">&#10133; תלמיד/ה חדש/ה</a>
+            <a href="{{ url_for('classes.create') }}" class="btn btn-primary">&#10133; כיתה חדשה</a>
+            <a href="{{ url_for('grades.create_exam') }}" class="btn btn-primary">&#10133; מבחן חדש</a>
+            <a href="{{ url_for('reports.school_summary') }}" class="btn btn-secondary">&#128202; סיכום בית ספר</a>
+            <a href="{{ url_for('admin.users') }}" class="btn btn-secondary">&#9881; ניהול משתמשים</a>
+        </div>
+    </div>
+</div>
+
+{% elif current_user.role.name == 'teacher' %}
+<!-- דשבורד מורה -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">&#127979;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ my_classes|length }}</div>
+            <div class="stat-label">כיתות שלי</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">&#128100;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ my_student_count }}</div>
+            <div class="stat-label">תלמידים</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>&#128218; הכיתות שלי</h3>
+    </div>
+    {% if my_classes %}
+    <table>
+        <thead>
+            <tr><th>כיתה</th><th>מקצוע</th><th>שעות שבועיות</th><th>פעולות</th></tr>
+        </thead>
+        <tbody>
+            {% for ts in my_classes %}
+            <tr>
+                <td>{{ ts.class_.name if ts.class_ else '-' }}</td>
+                <td>{{ ts.subject.name if ts.subject else '-' }}</td>
+                <td>{{ ts.weekly_hours or '-' }}</td>
+                <td>
+                    <a href="{{ url_for('attendance.daily', class_id=ts.class_id) }}" class="btn btn-sm btn-secondary">נוכחות</a>
+                    <a href="{{ url_for('classes.show', id=ts.class_id) }}" class="btn btn-sm btn-secondary">צפייה</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>אין כיתות משובצות עדיין</p></div>
+    {% endif %}
+</div>
+
+{% elif current_user.role.name == 'student' %}
+<!-- דשבורד תלמיד -->
+{% if student %}
+<div class="card">
+    <div class="card-header">
+        <h3>&#128200; הציונים האחרונים שלי</h3>
+    </div>
+    {% if my_grades %}
+    <table>
+        <thead><tr><th>מבחן</th><th>מקצוע</th><th>ציון</th><th>תאריך</th></tr></thead>
+        <tbody>
+            {% for gr in my_grades %}
+            <tr>
+                <td>{{ gr.exam.name if gr.exam else '-' }}</td>
+                <td>{{ gr.exam.subject.name if gr.exam and gr.exam.subject else '-' }}</td>
+                <td>
+                    {% if gr.is_exempt %}<span class="badge badge-info">פטור</span>
+                    {% elif gr.score is not none %}{{ gr.score|round(1) }}
+                    {% else %}-{% endif %}
+                </td>
+                <td>{{ gr.entered_at.strftime('%d/%m/%Y') if gr.entered_at else '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>אין ציונים עדיין</p></div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% else %}
+<!-- דשבורד כללי -->
+<div class="card">
+    <h3>ברוך/ה הבא/ה, {{ current_user.first_name }}!</h3>
+    <p style="margin-top: 0.5rem; color: var(--gray-500);">תפקיד: {{ current_user.role.display_name }}</p>
+</div>
+{% endif %}
+{% endblock %}

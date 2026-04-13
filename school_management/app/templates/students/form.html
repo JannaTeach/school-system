@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{% if student %}עריכת {{ student.full_name }}{% else %}הוספת תלמיד/ה{% endif %}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>{% if student %}&#9999; עריכת {{ student.full_name }}{% else %}&#10133; תלמיד/ה חדש/ה{% endif %}</h1>
+    <a href="{{ url_for('students.index') }}" class="btn btn-secondary">&#8592; חזרה</a>
+</div>
+
+<div class="card" style="max-width: 700px;">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="student_id">מספר תלמיד *</label>
+                <input type="text" id="student_id" name="student_id" class="form-control"
+                       value="{{ student.student_id if student else '' }}" required
+                       {% if student %}readonly{% endif %}>
+            </div>
+            <div class="form-group">
+                <label for="id_number">תעודת זהות</label>
+                <input type="text" id="id_number" name="id_number" class="form-control"
+                       value="{{ student.id_number if student and student.id_number else '' }}"
+                       maxlength="9" dir="ltr">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="first_name">שם פרטי *</label>
+                <input type="text" id="first_name" name="first_name" class="form-control"
+                       value="{{ student.first_name if student else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="last_name">שם משפחה *</label>
+                <input type="text" id="last_name" name="last_name" class="form-control"
+                       value="{{ student.last_name if student else '' }}" required>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="date_of_birth">תאריך לידה</label>
+                <input type="date" id="date_of_birth" name="date_of_birth" class="form-control"
+                       value="{{ student.date_of_birth.strftime('%Y-%m-%d') if student and student.date_of_birth else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="gender">מין</label>
+                <select id="gender" name="gender" class="form-control">
+                    <option value="">-- בחירה --</option>
+                    <option value="M" {% if student and student.gender == 'M' %}selected{% endif %}>זכר</option>
+                    <option value="F" {% if student and student.gender == 'F' %}selected{% endif %}>נקבה</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="class_id">כיתה</label>
+                <select id="class_id" name="class_id" class="form-control">
+                    <option value="">-- בחירה --</option>
+                    {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if student and student.class_id == cls.id %}selected{% endif %}>
+                        {{ cls.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if student %}
+            <div class="form-group">
+                <label for="status">סטטוס</label>
+                <select id="status" name="status" class="form-control">
+                    <option value="active" {% if student.status == 'active' %}selected{% endif %}>פעיל</option>
+                    <option value="inactive" {% if student.status == 'inactive' %}selected{% endif %}>לא פעיל</option>
+                    <option value="transferred" {% if student.status == 'transferred' %}selected{% endif %}>הועבר</option>
+                </select>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="address">כתובת</label>
+            <input type="text" id="address" name="address" class="form-control"
+                   value="{{ student.address if student and student.address else '' }}">
+        </div>
+
+        <div class="form-group">
+            <div class="form-check">
+                <input type="checkbox" id="special_needs" name="special_needs"
+                       {% if student and student.special_needs %}checked{% endif %}>
+                <label for="special_needs">צרכים מיוחדים</label>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary btn-lg">
+                {% if student %}&#128190; שמירת שינויים{% else %}&#10133; הוספה{% endif %}
+            </button>
+            <a href="{{ url_for('students.index') }}" class="btn btn-secondary btn-lg">ביטול</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

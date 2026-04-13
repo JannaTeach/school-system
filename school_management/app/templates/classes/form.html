@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{% if cls %}עריכת כיתה{% else %}כיתה חדשה{% endif %}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>{% if cls %}&#9999; עריכת כיתה {{ cls.name }}{% else %}&#10133; כיתה חדשה{% endif %}</h1>
+    <a href="{{ url_for('classes.index') }}" class="btn btn-secondary">&#8592; חזרה</a>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">שם כיתה *</label>
+            <input type="text" id="name" name="name" class="form-control"
+                   value="{{ cls.name if cls else '' }}" required placeholder='לדוגמה: ז\'1'>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="grade_level_id">שכבה *</label>
+                <select id="grade_level_id" name="grade_level_id" class="form-control" required>
+                    <option value="">-- בחירה --</option>
+                    {% for gl in grade_levels %}
+                    <option value="{{ gl.id }}" {% if cls and cls.grade_level_id == gl.id %}selected{% endif %}>{{ gl.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="homeroom_teacher_id">מחנכ/ת</label>
+                <select id="homeroom_teacher_id" name="homeroom_teacher_id" class="form-control">
+                    <option value="">-- בחירה --</option>
+                    {% for teacher in teachers %}
+                    <option value="{{ teacher.id }}" {% if cls and cls.homeroom_teacher_id == teacher.id %}selected{% endif %}>
+                        {{ teacher.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="room_number">מספר חדר</label>
+                <input type="text" id="room_number" name="room_number" class="form-control"
+                       value="{{ cls.room_number if cls and cls.room_number else '' }}">
+            </div>
+            <div class="form-group">
+                <label for="max_students">מקסימום תלמידים</label>
+                <input type="number" id="max_students" name="max_students" class="form-control"
+                       value="{{ cls.max_students if cls else 35 }}" min="1" max="50">
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-primary btn-lg">
+                {% if cls %}&#128190; שמירה{% else %}&#10133; יצירה{% endif %}
+            </button>
+            <a href="{{ url_for('classes.index') }}" class="btn btn-secondary btn-lg">ביטול</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

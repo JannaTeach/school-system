@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}הודעות{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#9993; תיבת דואר נכנס</h1>
+    <div class="top-bar-actions">
+        <a href="{{ url_for('messages.compose') }}" class="btn btn-primary">&#9999; הודעה חדשה</a>
+        <a href="{{ url_for('messages.sent') }}" class="btn btn-secondary">נשלחו</a>
+    </div>
+</div>
+
+<div class="card">
+    {% if messages %}
+    <table>
+        <thead>
+            <tr><th>מאת</th><th>נושא</th><th>תאריך</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for msg in messages %}
+            <tr style="{% if not msg.is_read %}font-weight: bold; background: var(--primary-light);{% endif %}">
+                <td>{{ msg.sender.full_name if msg.sender else '-' }}</td>
+                <td><a href="{{ url_for('messages.show', id=msg.id) }}">{{ msg.subject }}</a></td>
+                <td>{{ msg.sent_at.strftime('%d/%m/%Y %H:%M') if msg.sent_at else '-' }}</td>
+                <td>{% if not msg.is_read %}<span class="badge badge-primary">חדש</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">&#9993;</div>
+        <h3>אין הודעות</h3>
+        <p>תיבת הדואר ריקה</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

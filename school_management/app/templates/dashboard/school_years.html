@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}שנות לימודים{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128197; שנות לימודים</h1>
+</div>
+
+<div class="card">
+    {% if years %}
+    <table>
+        <thead>
+            <tr><th>שנה</th><th>תחילה</th><th>סיום</th><th>סטטוס</th></tr>
+        </thead>
+        <tbody>
+            {% for year in years %}
+            <tr>
+                <td><strong>{{ year.name }}</strong></td>
+                <td>{{ year.start_date.strftime('%d/%m/%Y') if year.start_date else '-' }}</td>
+                <td>{{ year.end_date.strftime('%d/%m/%Y') if year.end_date else '-' }}</td>
+                <td>
+                    {% if year.is_active %}<span class="badge badge-success">פעילה</span>
+                    {% else %}<span class="badge badge-secondary">לא פעילה</span>{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+        <p>אין שנות לימודים מוגדרות. יש ליצור שנת לימודים דרך seed data.</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

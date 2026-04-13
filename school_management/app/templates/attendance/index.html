@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}נוכחות{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128203; ניהול נוכחות</h1>
+</div>
+
+<form method="GET" class="filter-bar">
+    <div class="form-group">
+        <label>תאריך</label>
+        <input type="date" name="date" class="form-control" value="{{ selected_date }}">
+    </div>
+    <div class="form-group">
+        <label>כיתה</label>
+        <select name="class_id" class="form-control">
+            <option value="">-- בחירת כיתה --</option>
+            {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if class_filter == cls.id|string %}selected{% endif %}>{{ cls.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">&#128269; הצגה</button>
+</form>
+
+<!-- Quick links to take attendance -->
+<div class="card">
+    <div class="card-header">
+        <h3>&#9889; רישום נוכחות מהיר</h3>
+    </div>
+    <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+        {% for cls in classes %}
+        <a href="{{ url_for('attendance.daily', class_id=cls.id) }}" class="btn btn-success btn-sm">
+            &#128203; {{ cls.name }}
+        </a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if class_filter and attendance_data %}
+<div class="card">
+    <div class="card-header">
+        <h3>נוכחות ליום {{ selected_date }}</h3>
+    </div>
+    <table>
+        <thead>
+            <tr><th>תלמיד/ה</th><th>סטטוס</th><th>הערות</th></tr>
+        </thead>
+        <tbody>
+            {% for record in attendance_data %}
+            <tr>
+                <td>{{ record.student.full_name if record.student else '-' }}</td>
+                <td><span class="status-{{ record.status }}">{{ record.status_display }}</span></td>
+                <td>{{ record.notes or '' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% elif class_filter %}
+<div class="card">
+    <div class="empty-state"><p>אין רשומות נוכחות לתאריך ולכיתה שנבחרו</p></div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block title %}ציוני {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128200; ציוני {{ student.full_name }}</h1>
+    <a href="{{ url_for('students.show', id=student.id) }}" class="btn btn-secondary">&#8592; חזרה לפרופיל</a>
+</div>
+
+<div class="card">
+    {% if grades %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>מבחן</th>
+                    <th>מקצוע</th>
+                    <th>סוג</th>
+                    <th>ציון</th>
+                    <th>ציון מקס'</th>
+                    <th>תאריך</th>
+                    <th>הערות</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for gr in grades %}
+                <tr>
+                    <td><strong>{{ gr.exam.name }}</strong></td>
+                    <td>{{ gr.exam.subject.name if gr.exam.subject else '-' }}</td>
+                    <td><span class="badge badge-primary">{{ gr.exam.exam_type_display }}</span></td>
+                    <td>
+                        {% if gr.is_exempt %}<span class="badge badge-info">פטור</span>
+                        {% elif gr.score is not none %}
+                            <strong {% if gr.score < 55 %}style="color: var(--danger);"{% elif gr.score >= 85 %}style="color: var(--success);"{% endif %}>
+                                {{ gr.score|round(1) }}
+                            </strong>
+                        {% else %}-{% endif %}
+                    </td>
+                    <td>{{ gr.exam.max_score }}</td>
+                    <td>{{ gr.exam.exam_date.strftime('%d/%m/%Y') if gr.exam.exam_date else '-' }}</td>
+                    <td>{{ gr.notes or '' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% set scored = grades|selectattr('score')|list %}
+    {% if scored %}
+    <div style="margin-top: 1rem; padding: 1rem; background: var(--gray-50); border-radius: 0.5rem;">
+        <strong>ממוצע כללי:</strong>
+        {{ (scored|map(attribute='score')|sum / scored|length)|round(1) }}
+        | <strong>מספר ציונים:</strong> {{ scored|length }}
+    </div>
+    {% endif %}
+
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">&#128200;</div>
+        <h3>אין ציונים</h3>
+        <p>עדיין לא הוזנו ציונים לתלמיד/ה זו</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

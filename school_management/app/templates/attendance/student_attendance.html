@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}נוכחות {{ student.full_name }}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128203; נוכחות: {{ student.full_name }}</h1>
+    <a href="{{ url_for('students.show', id=student.id) }}" class="btn btn-secondary">&#8592; חזרה לפרופיל</a>
+</div>
+
+<!-- Summary -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon blue">&#128203;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ summary.total }}</div>
+            <div class="stat-label">סה"כ ימים</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon green">&#9989;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ summary.present }}</div>
+            <div class="stat-label">נוכח/ת</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon red">&#10060;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ summary.absent }}</div>
+            <div class="stat-label">נעדר/ת</div>
+        </div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-icon yellow">&#9200;</div>
+        <div class="stat-info">
+            <div class="stat-value">{{ summary.attendance_rate }}%</div>
+            <div class="stat-label">אחוז נוכחות</div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    {% if records %}
+    <table>
+        <thead>
+            <tr><th>תאריך</th><th>סטטוס</th><th>הערות</th><th>נרשם ע"י</th></tr>
+        </thead>
+        <tbody>
+            {% for record in records %}
+            <tr>
+                <td>{{ record.date.strftime('%d/%m/%Y') }}</td>
+                <td><span class="status-{{ record.status }}">{{ record.status_display }}</span></td>
+                <td>{{ record.notes or '' }}</td>
+                <td>{{ record.recorder.full_name if record.recorder else '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>אין רשומות נוכחות</p></div>
+    {% endif %}
+</div>
+{% endblock %}

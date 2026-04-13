@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}כיתה {{ cls.name }}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#127979; כיתה {{ cls.name }}</h1>
+    <div class="top-bar-actions">
+        <a href="{{ url_for('attendance.daily', class_id=cls.id) }}" class="btn btn-success">&#128203; רישום נוכחות</a>
+        {% if current_user.has_min_level(3) %}
+        <a href="{{ url_for('classes.edit', id=cls.id) }}" class="btn btn-primary">&#9999; עריכה</a>
+        {% endif %}
+        <a href="{{ url_for('classes.index') }}" class="btn btn-secondary">&#8592; חזרה</a>
+    </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <div class="card">
+        <div class="card-header"><h3>&#128196; פרטי כיתה</h3></div>
+        <table>
+            <tr><td><strong>שם</strong></td><td>{{ cls.name }}</td></tr>
+            <tr><td><strong>שכבה</strong></td><td>{{ cls.grade_level.name if cls.grade_level else '-' }}</td></tr>
+            <tr><td><strong>מחנכ/ת</strong></td><td>{{ cls.homeroom_teacher.full_name if cls.homeroom_teacher else '-' }}</td></tr>
+            <tr><td><strong>חדר</strong></td><td>{{ cls.room_number or '-' }}</td></tr>
+            <tr><td><strong>מקסימום תלמידים</strong></td><td>{{ cls.max_students }}</td></tr>
+            <tr><td><strong>תלמידים נוכחיים</strong></td><td>{{ students|length }}</td></tr>
+        </table>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><h3>&#128105;&#8205;&#127979; מורים מלמדים</h3></div>
+        {% if teacher_subjects %}
+        <table>
+            <thead><tr><th>מורה</th><th>מקצוע</th><th>שעות</th></tr></thead>
+            <tbody>
+                {% for ts in teacher_subjects %}
+                <tr>
+                    <td>{{ ts.teacher.full_name if ts.teacher else '-' }}</td>
+                    <td>{{ ts.subject.name if ts.subject else '-' }}</td>
+                    <td>{{ ts.weekly_hours or '-' }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state"><p>אין שיבוצי מורים</p></div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>&#128100; תלמידי הכיתה ({{ students|length }})</h3>
+    </div>
+    {% if students %}
+    <table>
+        <thead>
+            <tr><th>#</th><th>מס' תלמיד</th><th>שם</th><th>פעולות</th></tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td>{{ student.student_id }}</td>
+                <td><a href="{{ url_for('students.show', id=student.id) }}">{{ student.full_name }}</a></td>
+                <td>
+                    <a href="{{ url_for('students.show', id=student.id) }}" class="btn btn-sm btn-secondary">&#128065;</a>
+                    <a href="{{ url_for('grades.student_grades', student_id=student.id) }}" class="btn btn-sm btn-secondary">&#128200;</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>אין תלמידים בכיתה זו</p></div>
+    {% endif %}
+</div>
+{% endblock %}

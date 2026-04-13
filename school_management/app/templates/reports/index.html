@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}דוחות{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128202; דוחות</h1>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+    {% if current_user.has_min_level(3) %}
+    <a href="{{ url_for('reports.school_summary') }}" class="card" style="text-decoration: none; color: inherit;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#127979;</div>
+        <h3>סיכום בית ספר</h3>
+        <p style="color: var(--gray-500); font-size: 0.9rem;">סטטיסטיקות כלליות, ממוצעי ציונים ונוכחות</p>
+    </a>
+    {% endif %}
+
+    <a href="{{ url_for('classes.index') }}" class="card" style="text-decoration: none; color: inherit;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128200;</div>
+        <h3>דוח כיתה</h3>
+        <p style="color: var(--gray-500); font-size: 0.9rem;">בחר/י כיתה לצפייה בדוח מפורט</p>
+    </a>
+
+    <a href="{{ url_for('students.index') }}" class="card" style="text-decoration: none; color: inherit;">
+        <div style="font-size: 2rem; margin-bottom: 0.5rem;">&#128100;</div>
+        <h3>דוח תלמיד</h3>
+        <p style="color: var(--gray-500); font-size: 0.9rem;">בחר/י תלמיד/ה לצפייה בפרופיל מלא</p>
+    </a>
+</div>
+{% endblock %}

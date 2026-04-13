@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}ציונים ומבחנים{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128200; ציונים ומבחנים</h1>
+    <div class="top-bar-actions">
+        {% if current_user.has_min_level(6) %}
+        <a href="{{ url_for('grades.create_exam') }}" class="btn btn-primary">&#10133; מבחן חדש</a>
+        {% endif %}
+    </div>
+</div>
+
+<form method="GET" class="filter-bar">
+    <div class="form-group">
+        <label>כיתה</label>
+        <select name="class_id" class="form-control">
+            <option value="">כל הכיתות</option>
+            {% for cls in classes %}
+            <option value="{{ cls.id }}" {% if class_filter == cls.id|string %}selected{% endif %}>{{ cls.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="form-group">
+        <label>מקצוע</label>
+        <select name="subject_id" class="form-control">
+            <option value="">כל המקצועות</option>
+            {% for subj in subjects %}
+            <option value="{{ subj.id }}" {% if subject_filter == subj.id|string %}selected{% endif %}>{{ subj.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <button type="submit" class="btn btn-secondary">&#128269; סינון</button>
+</form>
+
+<div class="card">
+    {% if exams %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>מבחן</th>
+                    <th>מקצוע</th>
+                    <th>כיתה</th>
+                    <th>סוג</th>
+                    <th>תאריך</th>
+                    <th>ממוצע</th>
+                    <th>פעולות</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for exam in exams %}
+                <tr>
+                    <td><strong>{{ exam.name }}</strong></td>
+                    <td>{{ exam.subject.name if exam.subject else '-' }}</td>
+                    <td>{{ exam.class_.name if exam.class_ else '-' }}</td>
+                    <td><span class="badge badge-primary">{{ exam.exam_type_display }}</span></td>
+                    <td>{{ exam.exam_date.strftime('%d/%m/%Y') if exam.exam_date else '-' }}</td>
+                    <td>{{ exam.average_score|round(1) if exam.average_score else '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('grades.enter_grades', exam_id=exam.id) }}" class="btn btn-sm btn-primary">&#9999; ציונים</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="icon">&#128200;</div>
+        <h3>אין מבחנים</h3>
+        <p>עדיין לא נוצרו מבחנים</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

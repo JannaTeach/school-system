@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{% if exam %}עריכת מבחן{% else %}מבחן חדש{% endif %}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>{% if exam %}&#9999; עריכת מבחן{% else %}&#10133; מבחן חדש{% endif %}</h1>
+    <a href="{{ url_for('grades.index') }}" class="btn btn-secondary">&#8592; חזרה</a>
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+            <label for="name">שם המבחן *</label>
+            <input type="text" id="name" name="name" class="form-control"
+                   value="{{ exam.name if exam else '' }}" required
+                   placeholder="לדוגמה: מבחן אמצע מחצית א' - מתמטיקה">
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="class_id">כיתה *</label>
+                <select id="class_id" name="class_id" class="form-control" required>
+                    <option value="">-- בחירה --</option>
+                    {% for cls in classes %}
+                    <option value="{{ cls.id }}" {% if exam and exam.class_id == cls.id %}selected{% endif %}>{{ cls.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="subject_id">מקצוע *</label>
+                <select id="subject_id" name="subject_id" class="form-control" required>
+                    <option value="">-- בחירה --</option>
+                    {% for subj in subjects %}
+                    <option value="{{ subj.id }}" {% if exam and exam.subject_id == subj.id %}selected{% endif %}>{{ subj.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="exam_date">תאריך *</label>
+                <input type="date" id="exam_date" name="exam_date" class="form-control"
+                       value="{{ exam.exam_date.strftime('%Y-%m-%d') if exam and exam.exam_date else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="exam_type">סוג</label>
+                <select id="exam_type" name="exam_type" class="form-control">
+                    <option value="test">מבחן</option>
+                    <option value="quiz">בוחן</option>
+                    <option value="project">פרויקט</option>
+                    <option value="bagrut">בגרות</option>
+                    <option value="participation">השתתפות</option>
+                    <option value="other">אחר</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label for="max_score">ציון מקסימלי</label>
+                <input type="number" id="max_score" name="max_score" class="form-control"
+                       value="{{ exam.max_score if exam else 100 }}" min="1">
+            </div>
+            <div class="form-group">
+                <label for="weight">משקל בממוצע</label>
+                <input type="number" id="weight" name="weight" class="form-control"
+                       value="{{ exam.weight if exam else 1.0 }}" min="0.1" max="10" step="0.1">
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" style="margin-top: 1rem;">
+            {% if exam %}&#128190; שמירה{% else %}&#10133; יצירה{% endif %}
+        </button>
+    </form>
+</div>
+{% endblock %}

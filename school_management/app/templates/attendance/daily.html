@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}רישום נוכחות - {{ cls.name }}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128203; רישום נוכחות: {{ cls.name }}</h1>
+    <div class="top-bar-actions">
+        <form method="GET" style="display: flex; gap: 0.5rem; align-items: center;">
+            <input type="date" name="date" class="form-control" value="{{ selected_date }}">
+            <button type="submit" class="btn btn-secondary">&#128197; שינוי תאריך</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    {% if students %}
+    <form method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>שם התלמיד/ה</th>
+                        <th>סטטוס</th>
+                        <th>הערות</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    {% set existing_record = existing.get(student.id) %}
+                    {% set current_status = existing_record.status if existing_record else 'present' %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <a href="{{ url_for('students.show', id=student.id) }}">
+                                <strong>{{ student.full_name }}</strong>
+                            </a>
+                        </td>
+                        <td>
+                            <div class="radio-group">
+                                <label>
+                                    <input type="radio" name="status_{{ student.id }}" value="present"
+                                           {% if current_status == 'present' %}checked{% endif %}>
+                                    <span class="status-present">&#9989; נוכח/ת</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="status_{{ student.id }}" value="absent"
+                                           {% if current_status == 'absent' %}checked{% endif %}>
+                                    <span class="status-absent">&#10060; נעדר/ת</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="status_{{ student.id }}" value="late"
+                                           {% if current_status == 'late' %}checked{% endif %}>
+                                    <span class="status-late">&#9200; מאחר/ת</span>
+                                </label>
+                                <label>
+                                    <input type="radio" name="status_{{ student.id }}" value="excused"
+                                           {% if current_status == 'excused' %}checked{% endif %}>
+                                    <span class="status-excused">&#128196; מוצדק</span>
+                                </label>
+                            </div>
+                        </td>
+                        <td>
+                            <input type="text" name="notes_{{ student.id }}" class="form-control"
+                                   style="width: 200px;"
+                                   value="{{ existing_record.notes if existing_record and existing_record.notes else '' }}"
+                                   placeholder="הערה...">
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 1.5rem; display: flex; gap: 0.75rem;">
+            <button type="submit" class="btn btn-success btn-lg">&#128190; שמירת נוכחות</button>
+            <a href="{{ url_for('attendance.index') }}" class="btn btn-secondary btn-lg">חזרה</a>
+        </div>
+    </form>
+    {% else %}
+    <div class="empty-state">
+        <p>אין תלמידים בכיתה זו</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

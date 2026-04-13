@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}יומן פעולות{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128220; יומן פעולות</h1>
+</div>
+
+<div class="card">
+    {% if logs.items %}
+    <table>
+        <thead>
+            <tr><th>תאריך</th><th>משתמש</th><th>פעולה</th><th>ישות</th><th>IP</th></tr>
+        </thead>
+        <tbody>
+            {% for log in logs.items %}
+            <tr>
+                <td>{{ log.timestamp.strftime('%d/%m/%Y %H:%M') if log.timestamp else '-' }}</td>
+                <td>{{ log.user.full_name if log.user else '-' }}</td>
+                <td>{{ log.action }}</td>
+                <td>{{ log.resource_type }} #{{ log.resource_id }}</td>
+                <td dir="ltr">{{ log.ip_address or '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if logs.pages > 1 %}
+    <div class="pagination">
+        {% if logs.has_prev %}
+        <a href="{{ url_for('admin.audit_log', page=logs.prev_num) }}">&#8594; הקודם</a>
+        {% endif %}
+        {% for page_num in logs.iter_pages() %}
+            {% if page_num %}
+            <a href="{{ url_for('admin.audit_log', page=page_num) }}"
+               class="{% if page_num == logs.page %}active{% endif %}">{{ page_num }}</a>
+            {% else %}<span>...</span>{% endif %}
+        {% endfor %}
+        {% if logs.has_next %}
+        <a href="{{ url_for('admin.audit_log', page=logs.next_num) }}">&#8592; הבא</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="empty-state"><p>אין רשומות ביומן</p></div>
+    {% endif %}
+</div>
+{% endblock %}

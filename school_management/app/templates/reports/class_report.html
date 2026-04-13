@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}דוח כיתה {{ cls.name }}{% endblock %}
+
+{% block content %}
+<div class="top-bar">
+    <h1>&#128200; דוח כיתה {{ cls.name }}</h1>
+    <a href="{{ url_for('classes.show', id=cls.id) }}" class="btn btn-secondary">&#8592; חזרה לכיתה</a>
+</div>
+
+<div class="card">
+    {% if student_data %}
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>שם</th>
+                <th>ממוצע ציונים</th>
+                <th>מספר ציונים</th>
+                <th>אחוז נוכחות</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for data in student_data %}
+            <tr>
+                <td>{{ loop.index }}</td>
+                <td><a href="{{ url_for('students.show', id=data.student.id) }}">{{ data.student.full_name }}</a></td>
+                <td>
+                    {% if data.avg_grade %}
+                    <strong {% if data.avg_grade < 55 %}style="color: var(--danger);"{% elif data.avg_grade >= 85 %}style="color: var(--success);"{% endif %}>
+                        {{ data.avg_grade }}
+                    </strong>
+                    {% else %}-{% endif %}
+                </td>
+                <td>{{ data.grade_count }}</td>
+                <td>
+                    {% if data.attendance_rate is not none %}
+                    <strong {% if data.attendance_rate < 80 %}style="color: var(--danger);"{% endif %}>
+                        {{ data.attendance_rate }}%
+                    </strong>
+                    {% else %}-{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state"><p>אין נתונים לכיתה זו</p></div>
+    {% endif %}
+</div>
+{% endblock %}
