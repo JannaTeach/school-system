@@ -1,4 +1,5 @@
 """יצירת אפליקציית Flask"""
+import os
 from flask import Flask
 from .config import config
 from .extensions import db, login_manager, migrate, csrf
@@ -61,6 +62,12 @@ def create_app(config_name='default'):
 
     # יצירת טבלאות
     with app.app_context():
+        # וידוא שתיקיית instance קיימת (נדרש ב-Render ובסביבות ייצור)
+        db_uri = app.config.get('SQLALCHEMY_DATABASE_URI', '')
+        if db_uri.startswith('sqlite:///'):
+            db_path = db_uri[len('sqlite:///'):]
+            if db_path and db_path != ':memory:':
+                os.makedirs(os.path.dirname(db_path), exist_ok=True)
         db.create_all()
 
     return app
